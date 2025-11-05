@@ -573,7 +573,22 @@ export const teacherRouter = router({
       }));
     }),
 
-  // Get teacher's assigned subjects and classes
+  // Get teacher's assigned subjects and classes (for sidebar)
+  getTeacherAssignments: teacherProcedure.query(async ({ ctx }) => {
+    const assignments = await db
+      .select()
+      .from(teacherSubjects)
+      .where(eq(teacherSubjects.teacherId, ctx.user.id))
+      .leftJoin(subjects, eq(teacherSubjects.subjectId, subjects.id))
+      .leftJoin(classes, eq(teacherSubjects.classId, classes.id));
+
+    return assignments.map(row => ({
+      ...row.teacher_subjects,
+      class: row.classes,
+      subject: row.subjects,
+    }));
+  }),
+
   getMyAssignments: teacherProcedure.query(async ({ ctx }) => {
     const assignments = await db
       .select()
