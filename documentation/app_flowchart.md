@@ -1,14 +1,15 @@
 flowchart TD
-  Start[Landing Page]
-  SignUpPage[Sign Up Page]
-  SignInPage[Sign In Page]
-  AuthAPI[Authentication API Endpoint]
-  DashboardPage[Dashboard Page]
-  Start -->|Select Sign Up| SignUpPage
-  Start -->|Select Sign In| SignInPage
-  SignUpPage -->|Submit Credentials| AuthAPI
-  SignInPage -->|Submit Credentials| AuthAPI
-  AuthAPI -->|Success| DashboardPage
-  AuthAPI -->|Error| SignUpPage
-  AuthAPI -->|Error| SignInPage
-  DashboardPage -->|Click Logout| Start
+  A[User opens application] --> B[Sign In Page]
+  B --> C{Authentication Success}
+  C -->|Yes| D{User Role}
+  C -->|No| Z[Access Denied]
+  D -->|Admin| E[Admin Dashboard]
+  D -->|Teacher| F[Teacher Dashboard]
+  D -->|Homeroom Teacher| G[Homeroom Dashboard]
+  F --> H[Navigate to Grade Input]
+  H --> I[List Objectives]
+  I --> J[Fill Grades]
+  J --> K[Submit Grades]
+  K --> L[Save Grades in DB]
+  L --> M[Generate PDF Report]
+  M --> N[Download PDF]

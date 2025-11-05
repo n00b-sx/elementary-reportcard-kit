@@ -1,117 +1,95 @@
-# Project Requirements Document: codeguide-starter
-
----
+# Project Requirements Document (PRD)
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+The Elementary Report Card System is a full-stack web application built on Next.js, designed to help elementary school administrators, homeroom teachers, and subject teachers manage student data and generate professional report cards. It provides secure user authentication, role-based dashboards, intuitive forms for entering grades against learning objectives, and automated PDF report generation. By packaging these core features into a well-structured starter kit, the project eliminates boilerplate work so teams can focus on the unique business logic of their school’s grading policies.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
-
----
+This system is being built to streamline the end-to-end process of maintaining master data (students, classes, subjects), recording grades, and producing polished report cards for families. Key objectives include: ensuring data integrity through end-to-end type safety (TypeScript + Drizzle + Zod + tRPC), enforcing fine-grained role-based access control, delivering a cohesive, accessible user interface with `shadcn/ui` components, and enabling on-demand PDF exports via a serverless endpoint. Success will be measured by developer productivity, system reliability (zero data mismatch errors), and user satisfaction (fast load times and an intuitive workflow).
 
 ## 2. In-Scope vs. Out-of-Scope
 
 ### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+
+- User authentication and session management with NextAuth.js (Credentials, Email, Google).
+- Role-Based Access Control (RBAC) for Superadmins, Homeroom Teachers, and Subject Teachers.
+- Master Data Management: CRUD interfaces for students, teachers, classes, subjects, and objectives.
+- Grade Input UI: dynamic tables for entering student grades against learning objectives.
+- PDF Report Generation: serverless API route using Puppeteer to create downloadable report cards.
+- Schema definitions in Drizzle ORM for all entities, with Zod validation on both frontend and backend.
+- Deployment setup with Docker for local development and Vercel for production hosting.
 
 ### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
 
----
+- Mobile-native applications (iOS/Android) or offline support.
+- Third-party LMS or SIS integrations beyond basic import/export.
+- Advanced analytics dashboard or longitudinal performance tracking.
+- Real-time collaboration or chat features.
+- Automated email notifications or parent portal.
 
 ## 3. User Flow
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
+A new teacher visits the app’s home page and signs up or logs in using email or Google via NextAuth.js. Upon successful authentication, the middleware checks their role and routes them to the `/app/(teacher)` dashboard. They see a sidebar listing their assigned classes. Clicking a class expands to show subjects. Selecting a subject brings up the Grade Input page, where a data table lists students and learning objectives. The teacher edits grades inline, with real-time validation powered by Zod and React Hook Form, then clicks “Submit.” A confirmation toast appears, and the grades are persisted via a tRPC call to the backend.
 
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
-
----
+A superadmin logs in and is routed to the `/app/(superadmin)` dashboard. They access Master Data Management screens from the sidebar, choose “Students,” and see a `shadcn/ui` DataTable with existing records. They can add, edit, or delete entries with modal forms. When ready, they navigate to a student’s record and click “Generate Report,” triggering the Puppeteer-powered API to return a PDF file for download.
 
 ## 4. Core Features
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
-
----
+- **Authentication & Authorization**: NextAuth.js with multi-provider support; middleware enforcing RBAC.
+- **Role-Based Dashboards**: Separate layouts and route groups for superadmins (`/app/(superadmin)`) and teachers (`/app/(teacher)`).
+- **Master Data Management**: CRUD interfaces for students, teachers, classes, subjects, objectives using `DataTable`, `Input`, `Card`, and React Hook Form.
+- **Grade Input Module**: Dynamic, paginated table (TanStack Table) of students vs. objectives with inline editing and validation.
+- **PDF Report Generation**: API route `/api/report/[studentId]` using Puppeteer to render and stream PDF report cards.
+- **Type-Safe Back-and-Front**: Drizzle ORM schemas + Zod validators + tRPC procedures ensuring end-to-end data consistency.
+- **Containerized Dev Environment**: Docker Compose setup including PostgreSQL for reproducible local development.
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
-
----
+- **Frontend**: Next.js (App Router), React, TypeScript, Tailwind CSS, `shadcn/ui` components.
+- **Forms & Validation**: React Hook Form + Zod.
+- **Backend & API**: Next.js API Routes + tRPC (for type-safe RPC endpoints), Node.js, TypeScript.
+- **Database**: PostgreSQL accessed via Drizzle ORM.
+- **Authentication**: NextAuth.js with Credentials, Email, Google providers.
+- **PDF Generation**: Puppeteer in a serverless function.
+- **DevOps**: Docker & Docker Compose (PostgreSQL), Vercel (hosting), GitHub Actions (CI/CD).
+- **IDE & Plugins**: Recommended: VS Code with ESLint, Prettier, tRPC IntelliSense plugin.
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
-
----
+- **Performance**: 
+  - Page load times under 2 seconds on a modern broadband connection.
+  - API response times under 200 ms for tRPC calls.
+  - PDF generation completes within 5 seconds.
+- **Security**: 
+  - Enforce HTTPS everywhere.
+  - Protect against OWASP Top 10 vulnerabilities.
+  - Strict RBAC via server middleware.
+  - Encrypt secrets and environment variables.
+- **Compliance**:
+  - Adhere to GDPR and FERPA guidelines for student data privacy.
+- **Usability**:
+  - WCAG 2.1 AA accessibility standards.
+  - Responsive design for tablets and desktops.
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
-
----
+- **Assumptions**:
+  - PostgreSQL is available in Docker for local development and in production.
+  - NextAuth.js providers (Email, Google) are correctly configured with environment variables.
+  - Vercel environment supports Puppeteer in serverless functions.
+  - Team is familiar with TypeScript, React, and Next.js App Router.
+- **Constraints**:
+  - No offline functionality in the first version.
+  - PDF generation consumes memory—function timeouts and memory limits must be monitored.
+  - tRPC incurs a build-time type-checking overhead.
 
 ## 8. Known Issues & Potential Pitfalls
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
-
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+- **PDF Performance & Memory**: Puppeteer can be resource-intensive. Mitigate by limiting concurrent requests and increasing function memory.
+- **Complex Data Model**: Building and evolving relational schemas for objectives and grades can get tricky. Mitigate with thorough Zod schemas and unit tests.
+- **Rate Limits**: If using third-party auth providers, watch for rate limiting on provider APIs.
+- **State Management**: Grade Input page holds a lot of form state. If performance lags, consider adding a lightweight store (Zustand or Jotai).
+- **Type Mismatches**: Even with end-to-end typing, mismatches can occur if schemas aren’t kept in sync—enforce code reviews and schema tests.
 
 ---
 
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+This PRD provides a clear, unambiguous guide for the AI model to generate subsequent technical documents (Tech Stack details, Frontend Guidelines, Backend Structure, App Flow, File Structure, IDE rules, etc.) without further clarification needed.
