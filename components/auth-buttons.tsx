@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LogIn, LogOut, User, UserPlus } from "lucide-react";
+import { LogIn, LogOut, Loader2, User, UserPlus } from "lucide-react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import {
@@ -150,5 +150,86 @@ export function HeroAuthButtons() {
         </Link>
       </Button>
     </div>
+  );
+}
+
+// Reusable sign-out button with icon/label and loading state
+export function SignOutButton({
+  label = "Sign out",
+  className = "",
+  size = "sm",
+  variant = "outline",
+  onSignedOut,
+}: {
+  label?: string;
+  className?: string;
+  size?: "sm" | "default" | "lg";
+  variant?: "default" | "secondary" | "outline" | "ghost" | "destructive";
+  onSignedOut?: () => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant={variant as any}
+      size={size as any}
+      className={className}
+      disabled={loading}
+      onClick={async () => {
+        setLoading(true);
+        try {
+          await signOut();
+          onSignedOut?.();
+        } catch (e) {
+          console.error("Sign out error:", e);
+        } finally {
+          setLoading(false);
+        }
+      }}
+    >
+      {loading ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Signing out...
+        </>
+      ) : (
+        <>
+          <LogOut className="mr-2 h-4 w-4" />
+          {label}
+        </>
+      )}
+    </Button>
+  );
+}
+
+// Drop-in menu item for dropdown menus
+export function SignOutMenuItem({ label = "Sign out" }: { label?: string }) {
+  const [loading, setLoading] = useState(false);
+  return (
+    <DropdownMenuItem
+      onClick={async () => {
+        if (loading) return;
+        setLoading(true);
+        try {
+          await signOut();
+        } catch (e) {
+          console.error("Sign out error:", e);
+        } finally {
+          setLoading(false);
+        }
+      }}
+    >
+      {loading ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Signing out...
+        </>
+      ) : (
+        <>
+          <LogOut className="mr-2 h-4 w-4" />
+          {label}
+        </>
+      )}
+    </DropdownMenuItem>
   );
 }

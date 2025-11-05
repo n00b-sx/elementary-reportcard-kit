@@ -1,90 +1,113 @@
-# Tech Stack Document
+# Tech Stack Document for elementary-reportcard-kit
 
-This document explains the key technologies chosen for the **codeguide-starter** project. It’s written in everyday language so anyone—technical or not—can understand why each tool was picked and how it supports the application.
+This document explains the technology choices for the elementary-reportcard-kit project in clear, everyday language. It shows how each tool and library fits together to build a secure, reliable, and user-friendly report card system.
 
 ## 1. Frontend Technologies
-The frontend is everything the user sees and interacts with. For this project, we’ve used:
+
+These are the technologies used to build what the user sees and interacts with:
 
 - **Next.js (App Router)**
-  - A React framework that makes page routing, server-side rendering, and API routes very simple.
-  - Enhances user experience by pre-rendering pages on the server or at build time, leading to faster initial load.
-- **React 18**
-  - The underlying library for building user interfaces with reusable components.
-  - Provides a smooth, interactive experience thanks to its virtual DOM and modern hooks.
-- **TypeScript**
-  - A superset of JavaScript that adds types (labels for data).
-  - Helps catch errors early during development and makes the code easier to maintain.
-- **CSS (globals.css & theme.css)**
-  - **globals.css** applies base styles (fonts, colors, resets) across the entire app.
-  - **dashboard/theme.css** defines the look and feel specific to the dashboard area.
-  - This separation keeps styles organized and avoids accidental style conflicts.
+  - A modern framework for building fast, server-rendered React applications.
+  - Provides file-based routing, so pages and layouts follow a clear folder structure (for example, separate folders for teacher or admin dashboards).
 
-By combining these tools, we have a clear structure (Next.js folders for pages and layouts), safer code (TypeScript), and flexible styling with vanilla CSS.
+- **TypeScript**
+  - Adds type checking on top of JavaScript to catch mistakes early.
+  - Works hand in hand with form and database schemas for consistency across the app.
+
+- **Tailwind CSS**
+  - A utility-first styling tool that makes it quick to design custom layouts without writing lots of custom CSS.
+
+- **shadcn/ui**
+  - A set of pre-built, accessible UI components (DataTable, Input, Button, Card) styled with Tailwind.
+  - Helps create consistent, data-heavy screens like grade input forms or student lists without reinventing the wheel.
+
+- **React Hook Form + Zod**
+  - React Hook Form simplifies form state management in React.
+  - Zod provides a schema for form data to validate inputs and ensure only correct data goes in.
+
+- **TanStack Table (optional)**
+  - A powerful table library that can power the dynamic grade entry grid.
+  - Manages sorting, pagination, and efficient rendering of large data sets.
 
 ## 2. Backend Technologies
-The backend handles data, user accounts, and the logic behind the scenes. Our choices here are:
 
-- **Next.js API Routes**
-  - Allows us to write server-side code (`route.ts` files) alongside our frontend in the same project.
-  - Runs on Node.js, so we can handle requests like sign-up, sign-in, and data fetching in one place.
-- **Node.js Runtime**
-  - The JavaScript environment on the server that executes our API routes.
-- **bcrypt** (npm package)
-  - A library for hashing passwords securely before storing them.
-  - Ensures that even if someone got access to our data, raw passwords aren’t visible.
-- **(Optional) NextAuth.js or JWT**
-  - While this starter kit shows a custom authentication flow, it can easily integrate services like NextAuth.js for email-based login or JWT (JSON Web Tokens) for stateless sessions.
+These tools run on the server, handle data, and power the application logic:
 
-These components work together to receive user credentials, verify or store them securely, manage sessions or tokens, and deliver protected data back to the frontend.
+- **API Layer**
+  - **Next.js API Routes** for standalone endpoints (for example, a PDF generation route).
+  - **tRPC** (optional enhancement) for end-to-end type safety between backend procedures and frontend calls.
+
+- **Authentication**
+  - **NextAuth.js** to handle sign-in via credentials, email, or Google providers.
+  - A custom `middleware.ts` file to check user roles (Admin, Homeroom Teacher, Subject Teacher) on each request.
+
+- **Database and ORM**
+  - **PostgreSQL** as the relational database to store structured data like students, teachers, classes, and grades.
+  - **Drizzle ORM** to define database tables and queries in TypeScript, ensuring compile-time safety for SQL operations.
+
+- **PDF Generation**
+  - **Puppeteer** in a serverless function to create printable report cards on demand.
 
 ## 3. Infrastructure and Deployment
-Infrastructure covers where and how we host the app, as well as how changes get delivered:
 
-- **Git & GitHub**
-  - Version control system (Git) and remote hosting (GitHub) keep track of all code changes and allow team collaboration.
-- **Vercel (or Netlify)**
-  - A popular hosting service optimized for Next.js, with one-click deployments and global content delivery.
-  - Automatically rebuilds and deploys the site whenever code is pushed to the main branch.
-- **GitHub Actions (CI/CD)**
-  - Automates tasks like linting (ESLint), formatting (Prettier), and running any tests you add.
-  - Ensures that only clean, tested code goes live.
+These components ensure the app runs smoothly in development and production:
 
-Together, these tools provide a reliable, scalable setup where every code change is tested and deployed quickly, with minimal manual work.
+- **Docker**
+  - Provides a consistent local environment that includes the PostgreSQL database and all services in the same setup.
+
+- **Vercel**
+  - A cloud platform optimized for Next.js apps.
+  - Automatically deploys changes and scales serverless functions for API routes.
+
+- **Version Control**
+  - **Git** with GitHub repositories to track code history and collaborate.
+
+- **CI/CD Pipeline (GitHub Actions)**
+  - Automatically runs linting (ESLint), formatting (Prettier), and tests (Vitest or Jest) on every push.
+  - Deploys the app to Vercel when changes are merged into the main branch.
 
 ## 4. Third-Party Integrations
-While this starter kit is minimal by design, it already includes or can easily add:
 
-- **bcrypt**
-  - For secure password hashing (included as an npm dependency).
-- **NextAuth.js** (optional)
-  - A full-featured authentication library supporting email/password, OAuth, and more.
-- **Sentry or LogRocket** (optional)
-  - For real-time error tracking and performance monitoring in production.
+The project uses external services to enhance functionality:
 
-These integrations help extend the app’s capabilities without building every feature from scratch.
+- **NextAuth.js Providers**
+  - Google and email providers out of the box for easy login options.
+
+- **Puppeteer**
+  - A headless browser library used to render HTML pages into PDF documents.
+
+- **tRPC** (if enabled)
+  - Not a third-party service, but a library that bridges backend and frontend with shared types.
+
+*(There are no payment processors or analytics tools integrated by default.)*
 
 ## 5. Security and Performance Considerations
-We’ve baked in several measures to keep users safe and the app running smoothly:
 
-Security:
-- Passwords are never stored in plain text—bcrypt hashes them with a random salt.
-- API routes can implement CSRF protection and input validation to block malicious requests.
-- Session tokens or cookies are marked secure and HttpOnly to prevent theft via JavaScript.
+Measures taken to protect data and keep the app responsive:
 
-Performance:
-- Server-side rendering (SSR) and static site generation (SSG) in Next.js deliver pages faster.
-- Code splitting and lazy-loaded components ensure users only download what they need.
-- Global CSS and theme files are small and cached by the browser for quick repeat visits.
+- **Role-Based Access Control (RBAC)**
+  - `middleware.ts` checks each user’s session and role before allowing access to protected routes.
 
-These strategies work together to give users a fast, secure experience every time.
+- **Schema Validation**
+  - Zod schemas validate data on both client (React Hook Form) and server (tRPC or API routes) to prevent bad data from entering the system.
+
+- **Type Safety**
+  - TypeScript and Drizzle ORM catch many errors at compile time, reducing unexpected runtime failures.
+
+- **Serverless Functions**
+  - API routes and PDF generation run in isolated, stateless functions that scale automatically and avoid overloading the main server.
+
+- **Performance Tuning**
+  - Streaming PDFs back to the client to reduce memory usage.
+  - Caching generated reports if the same PDF is requested multiple times.
+  - TanStack Table’s efficient rendering for large grade tables.
 
 ## 6. Conclusion and Overall Tech Stack Summary
-In building **codeguide-starter**, we chose technologies that:
 
-- Align with modern web standards (Next.js, React, TypeScript).
-- Provide a clear, file-based project structure for rapid onboarding.
-- Offer built-in support for server-side rendering, API routes, and static assets.
-- Emphasize security through password hashing, session management, and safe defaults.
-- Enable easy scaling and future enhancements via modular code and optional integrations.
+This project uses a modern, full-stack JavaScript/TypeScript setup designed for rapid development, safety, and performance:
 
-This stack strikes a balance between simplicity for newcomers and flexibility for experienced teams. It accelerates development of a secure authentication flow and a polished dashboard, while leaving room to plug in databases, test suites, and advanced features as the project grows.
+- Frontend: Next.js, TypeScript, Tailwind CSS, shadcn/ui, React Hook Form, Zod, TanStack Table
+- Backend: Next.js API Routes, tRPC (optional), NextAuth.js, Drizzle ORM, PostgreSQL, Puppeteer
+- Infrastructure: Docker, Vercel, GitHub Actions, ESLint, Prettier
+
+These choices align with the goal of building a secure, scalable, and maintainable report card system. They provide end-to-end type safety, reusable UI components, and a clear path for adding business logic like grade calculations and PDF reports—making it easy for developers to focus on delivering valuable educational features.

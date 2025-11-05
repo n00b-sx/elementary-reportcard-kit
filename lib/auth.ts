@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/db"; // your drizzle instance
 import { account, session, user, verification } from "@/db/schema/auth";
+import { userProfile } from "@/db/schema/report-card";
 
 export const auth = betterAuth({
     database: drizzleAdapter(db, {
@@ -15,5 +16,33 @@ export const auth = betterAuth({
     }),
     emailAndPassword: {
         enabled: true,
+        requireEmailVerification: false,
     },
+    session: {
+        expiresIn: 60 * 60 * 24 * 7, // 7 days
+        updateAge: 60 * 60 * 24, // 1 day
+        cookieCache: {
+            enabled: true,
+            maxAge: 5 * 60, // 5 minutes
+        }
+    },
+    account: {
+        accountLinking: {
+            enabled: true,
+        },
+    },
+    socialProviders: {
+        google: {
+            clientId: process.env.GOOGLE_CLIENT_ID || "",
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+        },
+    },
+    // Note: Better Auth hooks API expects a single function for `hooks.after`.
+    // Previous array-based configuration caused runtime errors in seeding.
+    // If needed later, implement as:
+    // hooks: {
+    //   after: async (ctx) => {
+    //     // Handle post-action logic conditionally, e.g., on sign-up
+    //   }
+    // }
 });
