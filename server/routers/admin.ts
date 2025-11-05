@@ -9,7 +9,7 @@ import {
   teacherSubjects,
 } from "@/db/schema";
 import { db } from "@/db";
-import { eq, and, like, desc, asc } from "drizzle-orm";
+import { eq, and, like, ilike, or, desc, asc } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 
 export const adminRouter = router({
@@ -311,7 +311,10 @@ export const adminRouter = router({
       const whereConditions = [];
       if (search) {
         whereConditions.push(
-          `(${subjects.name ILIKE '%${search}%' OR ${subjects.code} ILIKE '%${search}%')`
+          or(
+            ilike(subjects.name, `%${search}%`),
+            ilike(subjects.code, `%${search}%`)
+          )
         );
       }
       if (isCore !== undefined) {
@@ -571,7 +574,10 @@ export const adminRouter = router({
       const whereConditions = [];
       if (search) {
         whereConditions.push(
-          `(${gradeScales.name ILIKE '%${search}%' OR ${gradeScales.grade} ILIKE '%${search}%')`
+          or(
+            ilike(gradeScales.name, `%${search}%`),
+            ilike(gradeScales.grade, `%${search}%`)
+          )
         );
       }
       if (isActive !== undefined) {

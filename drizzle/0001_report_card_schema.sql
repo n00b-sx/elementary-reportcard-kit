@@ -1,4 +1,12 @@
--- Report Card Schema Migration
+-- Report Card Schema Migration (fixed order)
+-- Enum must be created before any table that uses it
+
+-- Enums (moved to the top)
+DO $$ BEGIN
+    CREATE TYPE "user_role" AS ENUM('ADMIN', 'HOMEROOM_TEACHER', 'SUBJECT_TEACHER');
+EXCEPTION
+    WHEN duplicate_object THEN null;
+END $$;
 
 -- User Profile Extension
 CREATE TABLE IF NOT EXISTS "user_profile" (
@@ -10,13 +18,6 @@ CREATE TABLE IF NOT EXISTS "user_profile" (
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
-
--- Enums
-DO $$ BEGIN
-    CREATE TYPE "user_role" AS ENUM('ADMIN', 'HOMEROOM_TEACHER', 'SUBJECT_TEACHER');
-EXCEPTION
-    WHEN duplicate_object THEN null;
-END $$;
 
 -- Classes Table
 CREATE TABLE IF NOT EXISTS "classes" (
@@ -160,7 +161,7 @@ CREATE TABLE IF NOT EXISTS "teacher_comments" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 
--- Foreign Key Constraints
+-- Foreign Key Constraints (kept idempotent)
 DO $$ BEGIN
     ALTER TABLE "user_profile" ADD CONSTRAINT "user_profile_id_fkey" FOREIGN KEY ("id") REFERENCES "user"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION

@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuthSession } from "@/hooks/use-auth-session";
-import { SignOutButton } from "@/components/auth-buttons";
+import { SignOutMenuItem } from "@/components/auth-buttons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -146,11 +146,7 @@ export function AppSidebar() {
                     Main Dashboard
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <div className="cursor-pointer w-full">
-                    <SignOutButton />
-                  </div>
-                </DropdownMenuItem>
+                <SignOutMenuItem />
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>

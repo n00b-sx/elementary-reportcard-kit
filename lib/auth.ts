@@ -37,23 +37,12 @@ export const auth = betterAuth({
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
         },
     },
-    // Add custom hooks for user registration and session management
-    hooks: {
-        after: [
-            {
-                matcher: 'signUp',
-                handler: async (ctx) => {
-                    // Create user profile for new users
-                    const { user } = ctx.context;
-                    if (user) {
-                        await db.insert(userProfile).values({
-                            id: user.id,
-                            role: "SUBJECT_TEACHER", // Default role
-                            // Other fields will be filled by admin
-                        }).onConflictDoNothing();
-                    }
-                }
-            },
-        ],
-    },
+    // Note: Better Auth hooks API expects a single function for `hooks.after`.
+    // Previous array-based configuration caused runtime errors in seeding.
+    // If needed later, implement as:
+    // hooks: {
+    //   after: async (ctx) => {
+    //     // Handle post-action logic conditionally, e.g., on sign-up
+    //   }
+    // }
 });

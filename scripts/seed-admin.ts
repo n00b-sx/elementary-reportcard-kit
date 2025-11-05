@@ -12,72 +12,68 @@ async function createDefaultAdmin() {
     console.log(`Email: ${defaultEmail}`);
     console.log(`Password: ${defaultPassword}`);
 
-    // Create the user using Better Auth
-    const result = await auth.api.signUpEmail({
-      body: {
-        email: defaultEmail,
-        password: defaultPassword,
-        name: "System Administrator",
-      },
-    });
-
-    if (result.error) {
-      // User might already exist, check if profile exists
+    // Try to create the user; if it fails (exists), sign in and proceed
+    let createdUserId: string | null = null;
+    try {
+      const result = await auth.api.signUpEmail({
+        body: {
+          email: defaultEmail,
+          password: defaultPassword,
+          name: "System Administrator",
+        },
+      });
+      // If the API returns an object with error (older behavior), fallback
+      if ((result as any)?.error) {
+        console.log("User creation failed, checking existing user...");
+      } else {
+        console.log("Admin user created successfully");
+        createdUserId = (result as any).user?.id ?? null;
+      }
+    } catch (e) {
       console.log("User creation failed, checking existing user...");
+    }
 
-      // Get the session to find user ID
+    // If user wasn't created (likely already exists), sign in to get ID
+    if (!createdUserId) {
       const sessionResult = await auth.api.signInEmail({
         body: {
           email: defaultEmail,
           password: defaultPassword,
         },
       });
-
-      if (sessionResult.error) {
-        console.error("Failed to sign in with default admin credentials:", sessionResult.error);
+      if ((sessionResult as any)?.error) {
+        console.error("Failed to sign in with default admin credentials:", (sessionResult as any).error);
         return;
       }
-
-      const userId = sessionResult.user?.id;
-      if (!userId) {
+      createdUserId = (sessionResult as any).user?.id ?? null;
+      if (!createdUserId) {
         console.error("No user ID found after sign in");
         return;
       }
-
-      // Check if profile exists
-      const existingProfile = await db.query.userProfile.findFirst({
-        where: eq(userProfile.id, userId),
-      });
-
-      if (existingProfile) {
-        console.log("Admin profile already exists with role:", existingProfile.role);
-        return;
-      }
-
-      // Create profile for existing user
-      await db.insert(userProfile).values({
-        id: userId,
-        role: "ADMIN",
-        nip: "ADMIN001",
-        phone: "0000000000",
-        address: "System Administrator",
-      });
-
-      console.log("Admin profile created for existing user");
-    } else {
-      console.log("Admin user created successfully");
-
-      // Create the user profile
-      await db.insert(userProfile).values({
-        id: result.user.id,
-        role: "ADMIN",
-        nip: "ADMIN001",
-        phone: "0000000000",
-        address: "System Administrator",
-      });
-
-      console.log("Admin profile created successfully");
     }
+
+    // Check if profile exists
+    const existingRows = await db
+      .select()
+      .from(userProfile)
+      .where(eq(userProfile.id, createdUserId));
+    const existingProfile = existingRows[0] ?? null;
+
+    if (existingProfile) {
+      console.log("Admin profile already exists with role:", existingProfile.role);
+      return;
+    }
+
+    // Create profile for user (newly created or existing)
+    await db.insert(userProfile).values({
+      id: createdUserId,
+      role: "ADMIN",
+      nip: "ADMIN001",
+      phone: "0000000000",
+      address: "System Administrator",
+    });
+
+    console.log("Admin profile ensured for user");
 
     console.log("\nDefault admin user setup complete!");
     console.log(`You can now sign in with:`);
